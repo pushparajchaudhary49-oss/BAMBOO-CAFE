@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Bamboo Cafe</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body{
+  font-family:Arial,sans-serif;
+  background:#f5f3ed;
+  color:#222;
+}
+
+header{
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:#174d32;
+  color:white;
+  padding:14px 18px;
+}
+
+.nav{
+  max-width:1100px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.logo{
+  font-size:22px;
+  font-weight:bold;
+}
+
+.nav-buttons{
+  display:flex;
+  gap:8px;
+}
+
+button{
+  border:0;
+  border-radius:9px;
+  padding:11px 15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.white-btn{
+  background:white;
+  color:#174d32;
+}
+
+.green-btn{
+  background:#174d32;
+  color:white;
+}
+
+.red-btn{
+  background:#c0392b;
+  color:white;
+}
+
+.orange-btn{
+  background:#e67e22;
+  color:white;
+}
+
+.hero{
+  background:#dcebdc;
+  text-align:center;
+  padding:55px 20px;
+}
+
+.hero h1{
+  font-size:42px;
+  margin-bottom:10px;
+}
+
+.hero p{
+  color:#46604d;
+  font-size:17px;
+}
+
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:30px 18px;
+}
+
+.categories{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  margin-bottom:25px;
+}
+
+.category{
+  white-space:nowrap;
+  background:white;
+  border:1px solid #ddd;
+}
+
+.category.active{
+  background:#174d32;
+  color:white;
+}
+
+.menu{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+}
+
+.card{
+  background:white;
+  border-radius:15px;
+  overflow:hidden;
+  box-shadow:0 4px 15px rgba(0,0,0,.08);
+}
+
+.card img{
+  width:100%;
+  height:190px;
+  object-fit:cover;
+}
+
+.card-body{
+  padding:15px;
+}
+
+.card h3{
+  margin-bottom:7px;
+}
+
+.desc{
+  color:#777;
+  font-size:14px;
+  min-height:35px;
+}
+
+.price{
+  font-size:20px;
+  font-weight:bold;
+  margin:12px 0;
+}
+
+.add-btn{
+  width:100%;
+  background:#174d32;
+  color:white;
+}
+
+.section{
+  margin-top:35px;
+}
+
+.box{
+  background:white;
+  padding:20px;
+  border-radius:15px;
+  box-shadow:0 4px 15px rgba(0,0,0,.07);
+}
+
+input,textarea,select{
+  width:100%;
+  padding:12px;
+  margin:7px 0 14px;
+  border:1px solid #ddd;
+  border-radius:9px;
+  font-size:15px;
+}
+
+label{
+  font-weight:bold;
+  font-size:14px;
+}
+
+.full{
+  width:100%;
+}
+
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #eee;
+  padding:12px 0;
+  gap:10px;
+}
+
+.qty{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.small-btn{
+  padding:6px 10px;
+}
+
+.total{
+  font-size:21px;
+  font-weight:bold;
+  margin:18px 0;
+}
+
+.hidden{
+  display:none !important;
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.55);
+  z-index:500;
+  padding:20px;
+  overflow:auto;
+}
+
+.modal-box{
+  background:white;
+  max-width:450px;
+  margin:50px auto;
+  padding:22px;
+  border-radius:16px;
+}
+
+.dashboard{
+  max-width:1100px;
+  margin:auto;
+  padding:25px 18px;
+}
+
+.admin-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+
+.admin-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  border-bottom:1px solid #eee;
+  padding:12px 0;
+}
+
+.admin-actions{
+  display:flex;
+  gap:5px;
+}
+
+.order{
+  background:white;
+  border-radius:13px;
+  padding:17px;
+  margin-bottom:15px;
+  box-shadow:0 3px 12px rgba(0,0,0,.06);
+}
+
+.order-status{
+  display:inline-block;
+  padding:6px 9px;
+  border-radius:7px;
+  background:#eee;
+  margin:8px 0;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.order-actions{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+}
+
+footer{
+  margin-top:50px;
+  background:#174d32;
+  color:white;
+  text-align:center;
+  padding:30px;
+}
+
+@media(max-width:700px){
+
+  .hero h1{
+    font-size:32px;
+  }
+
+  .admin-grid{
+    grid-template-columns:1fr;
+  }
+
+  .logo{
+    font-size:18px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<div class="nav">
+
+<div class="logo">
+🎋 Bamboo Cafe
+</div>
+
+<div class="nav-buttons">
+
+<button
+class="white-btn"
+onclick="openCart()">
+🛒 Cart
+<span id="cartCount">0</span>
+</button>
+
+<button
+class="white-btn"
+onclick="openLogin()">
+Staff
+</button>
+
+</div>
+
+</div>
+
+</header>
+
+
+<section class="hero">
+
+<h1>Welcome to Bamboo Cafe</h1>
+
+<p>
+Fresh food • Great taste • Happy moments
+</p>
+
+</section>
+
+
+<main class="container">
+
+<h2>Our Menu</h2>
+
+<br>
+
+<div
+id="categories"
+class="categories">
+</div>
+
+<div
+id="menu"
+class="menu">
+
+<p>Loading menu...</p>
+
+</div>
+
+
+<div
+id="cartSection"
+class="section hidden">
+
+<h2>Your Cart</h2>
+
+<br>
+
+<div
+id="cart"
+class="box">
+</div>
+
+</div>
+
+</main>
+
+
+<!-- LOGIN MODAL -->
+
+<div
+id="loginModal"
+class="modal hidden">
+
+<div class="modal-box">
+
+<h2>Staff Login</h2>
+
+<br>
+
+<label>Email</label>
+
+<input
+id="loginEmail"
+type="email"
+placeholder="Staff email">
+
+<label>Password</label>
+
+<input
+id="loginPassword"
+type="password"
+placeholder="Password">
+
+<button
+class="green-btn full"
+onclick="login()">
+Login
+</button>
+
+<br><br>
+
+<button
+class="full"
+onclick="closeLogin()">
+Cancel
+</button>
+
+<p
+id="loginMessage"
+style="margin-top:12px">
+</p>
+
+</div>
+
+</div>
+
+
+<!-- CUSTOMER ORDER MODAL -->
+
+<div
+id="orderModal"
+class="modal hidden">
+
+<div class="modal-box">
+
+<h2>Place Order</h2>
+
+<br>
+
+<label>Your Name</label>
+
+<input
+id="customerName"
+placeholder="Your name">
+
+<label>Phone Number</label>
+
+<input
+id="customerPhone"
+placeholder="98XXXXXXXX">
+
+<label>Order Note</label>
+
+<textarea
+id="orderNote"
+placeholder="Optional note">
+</textarea>
+
+<button
+class="green-btn full"
+onclick="placeOrder()">
+Confirm Order
+</button>
+
+<br><br>
+
+<button
+class="full"
+onclick="closeOrder()">
+Cancel
+</button>
+
+</div>
+
+</div>
+
+
+<!-- STAFF DASHBOARD -->
+
+<section
+id="dashboard"
+class="dashboard hidden">
+
+<div class="box">
+
+<h2 id="dashboardTitle">
+Staff Dashboard
+</h2>
+
+<br>
+
+<button
+class="red-btn"
+onclick="logout()">
+Logout
+</button>
+
+</div>
+
+
+<!-- OWNER AREA -->
+
+<div
+id="ownerArea"
+class="admin-grid section hidden">
+
+<div class="box">
+
+<h2>➕ Add Menu Item</h2>
+
+<br>
+
+<label>Name</label>
+
+<input
+id="foodName"
+placeholder="Momo">
+
+<label>Description</label>
+
+<textarea
+id="foodDescription"
+placeholder="Delicious momo...">
+</textarea>
+
+<label>Price</label>
+
+<input
+id="foodPrice"
+type="number"
+placeholder="150">
+
+<label>Category</label>
+
+<input
+id="foodCategory"
+placeholder="Momo">
+
+<label>Food Picture</label>
+
+<input
+id="foodImage"
+type="file"
+accept="image/*">
+
+<button
+class="green-btn full"
+onclick="addFood()">
+Add Food
+</button>
+
+</div>
+
+
+<div class="box">
+
+<h2>🍜 Menu Management</h2>
+
+<br>
+
+<div
+id="adminMenu">
+Loading...
+</div>
+
+</div>
+
+</div>
+
+
+<!-- KITCHEN AREA -->
+
+<div
+id="kitchenArea"
+class="section hidden">
+
+<div class="box">
+
+<h2>👨‍🍳 Kitchen Orders</h2>
+
+<br>
+
+<div
+id="kitchenOrders">
+Loading orders...
+</div>
+
+</div>
+
+</div>
+
+
+<!-- OWNER ORDERS -->
+
+<div
+id="ownerOrders"
+class="section hidden">
+
+<div class="box">
+
+<h2>📦 All Orders</h2>
+
+<br>
+
+<div
+id="allOrders">
+Loading...
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+
+<footer>
+
+Bamboo Cafe<br>
+
+<span style="font-size:13px">
+Fresh food, happy moments 🌿
+</span>
+
+</footer>
+
+
+<script>
+
+/* =================================================
+   SUPABASE SETUP
+   ================================================= */
+
+const SUPABASE_URL =
+"YOUR_SUPABASE_URL";
+
+const SUPABASE_KEY =
+"YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const db =
+supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+
+/* =================================================
+   VARIABLES
+   ================================================= */
+
+let menuItems = [];
+
+let cart = [];
+
+let currentUser = null;
+
+let currentProfile = null;
+
+
+/* =================================================
+   LOAD MENU
+   ================================================= */
+
+async function loadMenu(){
+
+  const {data,error} =
+    await db
+    .from("menu_items")
+    .select("*")
+    .eq("available",true)
+    .order("id",{ascending:false});
+
+  if(error){
+
+    console.log(error);
+
+    document.getElementById("menu").innerHTML =
+      "<p>Menu could not be loaded.</p>";
+
+    return;
+  }
+
+  menuItems = data || [];
+
+  displayCategories();
+
+  displayMenu();
+
+}
+
+
+/* =================================================
+   DISPLAY CATEGORIES
+   ================================================= */
+
+function displayCategories(){
+
+  const box =
+    document.getElementById("categories");
+
+  const categories =
+    ["All",
+      ...new Set(
+        menuItems
+        .map(x => x.category)
+        .filter(Boolean)
+      )
+    ];
+
+  box.innerHTML = "";
+
+  categories.forEach((category,index)=>{
+
+    const button =
+      document.createElement("button");
+
+    button.className =
+      "category " +
+      (index === 0 ? "active" : "");
+
+    button.innerText = category;
+
+    button.onclick = ()=>{
+
+      document
+        .querySelectorAll(".category")
+        .forEach(x =>
+          x.classList.remove("active")
+        );
+
+      button.classList.add("active");
+
+      displayMenu(
+        category === "All"
+        ? null
+        : category
+      );
+
+    };
+
+    box.appendChild(button);
+
+  });
+
+}
+
+
+/* =================================================
+   DISPLAY MENU
+   ================================================= */
+
+function displayMenu(category=null){
+
+  const box =
+    document.getElementById("menu");
+
+  let items = menuItems;
+
+  if(category){
+
+    items =
+      items.filter(
+        x => x.category === category
+      );
+
+  }
+
+  if(!items.length){
+
+    box.innerHTML =
+      "<p>No food available.</p>";
+
+    return;
+  }
+
+  box.innerHTML = "";
+
+  items.forEach(item=>{
+
+    const image =
+      item.image_url ||
+      "https://placehold.co/600x400?text=Bamboo+Cafe";
+
+    box.innerHTML += `
+
+      <div class="card">
+
+        <img
+          src="${image}"
+          alt="${escapeHtml(item.name)}">
+
+        <div class="card-body">
+
+          <h3>
+            ${escapeHtml(item.name)}
+          </h3>
+
+          <p class="desc">
+            ${escapeHtml(item.description || "")}
+          </p>
+
+          <div class="price">
+            Rs. ${item.price}
+          </div>
+
+          <button
+            class="add-btn"
+            onclick="addToCart(${item.id})">
+
+            Add to Cart
+
+          </button>
+
+        </div>
+
+      </div>
+
+    `;
+
+  });
+
+}
+
+
+/* =================================================
+   CART
+   ================================================= */
+
+function addToCart(id){
+
+  const item =
+    menuItems.find(
+      x => x.id === id
+    );
+
+  if(!item) return;
+
+  const existing =
+    cart.find(
+      x => x.id === id
+    );
+
+  if(existing){
+
+    existing.quantity++;
+
+  }else{
+
+    cart.push({
+      ...item,
+      quantity:1
+    });
+
+  }
+
+  updateCart();
+
+}
+
+
+function updateCart(){
+
+  const count =
+    cart.reduce(
+      (sum,x)=>sum+x.quantity,
+      0
+    );
+
+  document.getElementById("cartCount")
+    .innerText = count;
+
+}
+
+
+function openCart(){
+
+  document
+    .getElementById("cartSection")
+    .classList.remove("hidden");
+
+  displayCart();
+
+  window.scrollTo({
+    top:
+      document.getElementById("cartSection")
+      .offsetTop - 70,
+    behavior:"smooth"
+  });
+
+}
+
+
+function displayCart(){
+
+  const box =
+    document.getElementById("cart");
+
+  if(!cart.length){
+
+    box.innerHTML =
+      "<p>Your cart is empty.</p>";
+
+    return;
+  }
+
+  let total = 0;
+
+  let html = "";
+
+  cart.forEach(item=>{
+
+    const subtotal =
+      item.price * item.quantity;
+
+    total += subtotal;
+
+    html += `
+
+      <div class="cart-item">
+
+        <div>
+
+          <strong>
+            ${escapeHtml(item.name)}
+          </strong>
+
+          <br>
+
+          Rs. ${item.price}
+
+        </div>
+
+        <div class="qty">
+
+          <button
+            class="small-btn"
+            onclick="changeQty(${item.id},-1)">
+            −
+          </button>
+
+          ${item.quantity}
+
+          <button
+            class="small-btn"
+            onclick="changeQty(${item.id},1)">
+            +
+          </button>
+
+        </div>
+
+      </div>
+
+    `;
+
+  });
+
+  html += `
+
+    <div class="total">
+      Total: Rs. ${total}
+    </div>
+
+    <button
+      class="green-btn full"
+      onclick="openOrder()">
+
+      Continue to Order
+
+    </button>
+
+  `;
+
+  box.innerHTML = html;
+
+}
+
+
+function changeQty(id,amount){
+
+  const item =
+    cart.find(
+      x => x.id === id
+    );
+
+  if(!item) return;
+
+  item.quantity += amount;
+
+  if(item.quantity <= 0){
+
+    cart =
+      cart.filter(
+        x => x.id !== id
+      );
+
+  }
+
+  updateCart();
+
+  displayCart();
+
+}
+
+
+/* =================================================
+   CUSTOMER ORDER
+   ================================================= */
+
+function openOrder(){
+
+  if(!cart.length){
+
+    alert("Your cart is empty.");
+
+    return;
+  }
+
+  document
+    .getElementById("orderModal")
+    .classList.remove("hidden");
+
+}
+
+
+function closeOrder(){
+
+  document
+    .getElementById("orderModal")
+    .classList.add("hidden");
+
+}
+
+
+async function placeOrder(){
+
+  const name =
+    document.getElementById("customerName")
+    .value.trim();
+
+  const phone =
+    document.getElementById("customerPhone")
+    .value.trim();
+
+  const note =
+    document.getElementById("orderNote")
+    .value.trim();
+
+  if(!name || !phone){
+
+    alert(
+      "Please enter your name and phone."
+    );
+
+    return;
+  }
+
+  const total =
+    cart.reduce(
+      (sum,item)=>
+        sum + item.price * item.quantity,
+      0
+    );
+
+  const {data:order,error} =
+    await db
+    .from("orders")
+    .insert({
+
+      customer_name:name,
+
+      customer_phone:phone,
+
+      total:total,
+
+      status:"pending",
+
+      note:note
+
+    })
+    .select()
+    .single();
+
+  if(error){
+
+    alert(error.message);
+
+    return;
+  }
+
+
+  const orderItems =
+    cart.map(item=>({
+
+      order_id:order.id,
+
+      menu_item_id:item.id,
+
+      item_name:item.name,
+
+      quantity:item.quantity,
+
+      price:item.price
+
+    }));
+
+
+  const {error:itemError} =
+    await db
+    .from("order_items")
+    .insert(orderItems);
+
+
+  if(itemError){
+
+    alert(itemError.message);
+
+    return;
+  }
+
+
+  alert(
+    "Order placed successfully! 🎉\n\n" +
+    "Order #" + order.id
+  );
+
+
+  cart = [];
+
+  updateCart();
+
+  closeOrder();
+
+  displayCart();
+
+}
+
+
+/* =================================================
+   LOGIN
+   ================================================= */
+
+function openLogin(){
+
+  document
+    .getElementById("loginModal")
+    .classList.remove("hidden");
+
+}
+
+
+function closeLogin(){
+
+  document
+    .getElementById("loginModal")
+    .classList.add("hidden");
+
+}
+
+
+async function login(){
+
+  const email =
+    document.getElementById("loginEmail")
+    .value.trim();
+
+  const password =
+    document.getElementById("loginPassword")
+    .value;
+
+  const message =
+    document.getElementById("loginMessage");
+
+
+  const {data,error} =
+    await db.auth.signInWithPassword({
+
+      email:email,
+
+      password:password
+
+    });
+
+
+  if(error){
+
+    message.innerText =
+      error.message;
+
+    return;
+  }
+
+
+  currentUser =
+    data.user;
+
+
+  await loadProfile();
+
+}
+
+
+/* =================================================
+   LOAD STAFF PROFILE
+   ================================================= */
+
+async function loadProfile(){
+
+  const {data,error} =
+    await db
+    .from("profiles")
+    .select("*")
+    .eq("id",currentUser.id)
+    .single();
+
+
+  if(error || !data){
+
+    alert(
+      "Staff profile was not found."
+    );
+
+    await db.auth.signOut();
+
+    return;
+  }
+
+
+  currentProfile = data;
+
+
+  closeLogin();
+
+
+  document
+    .getElementById("dashboard")
+    .classList.remove("hidden");
+
+
+  if(data.role === "owner"){
+
+    showOwnerDashboard();
+
+  }
+
+
+  if(data.role === "kitchen"){
+
+    showKitchenDashboard();
+
+  }
+
+
+  window.scrollTo({
+    top:
+      document.getElementById("dashboard")
+      .offsetTop - 60,
+    behavior:"smooth"
+  });
+
+}
+
+
+/* =================================================
+   OWNER DASHBOARD
+   ================================================= */
+
+function showOwnerDashboard(){
+
+  document
+    .getElementById("dashboardTitle")
+    .innerText =
+      "👑 Bamboo Cafe Owner";
+
+  document
+    .getElementById("ownerArea")
+    .classList.remove("hidden");
+
+  document
+    .getElementById("ownerOrders")
+    .classList.remove("hidden");
+
+  loadAdminMenu();
+
+  loadAllOrders();
+
+}
+
+
+/* =================================================
+   KITCHEN DASHBOARD
+   ================================================= */
+
+function showKitchenDashboard(){
+
+  document
+    .getElementById("dashboardTitle")
+    .innerText =
+      "👨‍🍳 Bamboo Cafe Kitchen";
+
+  document
+    .getElementById("kitchenArea")
+    .classList.remove("hidden");
+
+  loadKitchenOrders();
+
+}
+
+
+/* =================================================
+   UPLOAD IMAGE
+   ================================================= */
+
+async function uploadFoodImage(file){
+
+  if(!file) return null;
+
+  const filename =
+    Date.now() +
+    "-" +
+    file.name
+      .replace(/\s+/g,"-");
+
+
+  const {error} =
+    await db
+    .storage
+    .from("menu-images")
+    .upload(
+      filename,
+      file
+    );
+
+
+  if(error){
+
+    alert(
+      "Image upload failed: " +
+      error.message
+    );
+
+    return null;
+  }
+
+
+  const {data} =
+    db
+    .storage
+    .from("menu-images")
+    .getPublicUrl(filename);
+
+
+  return data.publicUrl;
+
+}
+
+
+/* =================================================
+   ADD FOOD
+   ================================================= */
+
+async function addFood(){
+
+  const name =
+    document.getElementById("foodName")
+    .value.trim();
+
+  const description =
+    document.getElementById("foodDescription")
+    .value.trim();
+
+  const price =
+    document.getElementById("foodPrice")
+    .value;
+
+  const category =
+    document.getElementById("foodCategory")
+    .value.trim();
+
+  const file =
+    document.getElementById("foodImage")
+    .files[0];
+
+
+  if(!name || !price){
+
+    alert(
+      "Food name and price are required."
+    );
+
+    return;
+  }
+
+
+  let imageUrl = null;
+
+
+  if(file){
+
+    imageUrl =
+      await uploadFoodImage(file);
+
+  }
+
+
+  const {error} =
+    await db
+    .from("menu_items")
+    .insert({
+
+      name:name,
+
+      description:description,
+
+      price:Number(price),
+
+      category:category || "Food",
+
+      image_url:imageUrl,
+
+      available:true
+
+    });
+
+
+  if(error){
+
+    alert(error.message);
+
+    return;
+  }
+
+
+  alert(
+    "Food added successfully! 🎉"
+  );
+
+
+  document.getElementById("foodName")
+    .value="";
+
+  document.getElementById("foodDescription")
+    .value="";
+
+  document.getElementById("foodPrice")
+    .value="";
+
+  document.getElementById("foodCategory")
+    .value="";
+
+  document.getElementById("foodImage")
+    .value="";
+
+
+  loadMenu();
+
+  loadAdminMenu();
+
+}
+
+
+/* =================================================
+   OWNER MENU
+   ================================================= */
+
+async function loadAdminMenu(){
+
+  const {data,error} =
+    await db
+    .from("menu_items")
+    .select("*")
+    .order("id",{ascending:false});
+
+
+  if(error){
+
+    document.getElementById("adminMenu")
+      .innerText =
+      error.message;
+
+    return;
+  }
+
+
+  const box =
+    document.getElementById("adminMenu");
+
+  box.innerHTML = "";
+
+
+  data.forEach(item=>{
+
+    box.innerHTML += `
+
+      <div class="admin-item">
+
+        <div>
+
+          <strong>
+            ${escapeHtml(item.name)}
+          </strong>
+
+          <br>
+
+          Rs. ${item.price}
+
+          <br>
+
+          <small>
+            ${item.available
+              ? "🟢 Available"
+              : "🔴 Hidden"}
+          </small>
+
+        </div>
+
+        <div class="admin-actions">
+
+          <button
+            class="orange-btn"
+            onclick="toggleFood(
+              ${item.id},
+              ${item.available}
+            )">
+
+            ${item.available
+              ? "Hide"
+              : "Show"}
+
+          </button>
+
+          <button
+            class="red-btn"
+            onclick="deleteFood(${item.id})">
+
+            Delete
+
+          </button>
+
+        </div>
+
+      </div>
+
+    `;
+
+  });
+
+}
+
+
+/* ===============================
